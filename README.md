@@ -1,6 +1,6 @@
 # test_project
 
-A new Flutter project.
+A demo Flutter project.
 
 ## Getting Started
 
