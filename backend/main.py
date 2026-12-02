@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
-from .database import SessionLocal, engine
-from .models import Base, Order
+from database import SessionLocal, engine
+from models import Base, Order
 from pydantic import BaseModel
 
 app = FastAPI(title="MVP Order Service")
