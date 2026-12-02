@@ -14,8 +14,8 @@
 
 ```
 test_project/
-├── .venv/                   # Python virtual environment (created by this guide)
 ├── backend/                 # FastAPI backend service
+│   ├── .venv/               # Python virtual environment
 │   ├── main.py              # Main backend entry point
 │   ├── models.py            # SQLAlchemy models
 │   ├── database.py          # Database configuration
@@ -27,14 +27,16 @@ test_project/
 └── ios/                     # iOS-specific configuration
 ```
 
-## Setup Instructions
+## First-Time Setup
+_Complete these steps once, on a fresh clone or new machine._
 
 ### 1. Create and Activate Python Virtual Environment
 
 ```bash
+cd backend
 python -m venv .venv
 # Activate on Windows:
-.\.venv\Scripts\activate
+.venv\Scripts\activate
 # Activate on macOS/Linux:
 source .venv/bin/activate
 ```
@@ -44,8 +46,7 @@ source .venv/bin/activate
 With the virtual environment activated, install the Python requirements:
 
 ```bash
-cd backend
-.\.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\pip install -r requirements.txt
 ```
 
 This will install:
@@ -57,92 +58,65 @@ This will install:
 ### 3. Set Up PostgreSQL Database
 
 1. Start PostgreSQL service
-2. Create the database:
+2. Create the database **once only**:
+
    ```bash
    createdb mvp
    ```
-3. Verify the database was created:
-   ```bash
-   psql -U postgres -l
-   ```
+
+   _Tip:_ If the database already exists, re-running this will show `database "mvp" already exists` — simply skip it. You can check with `psql -U postgres -l`.
 
 ### 4. Initialize the Database Tables
 
-```bash
-cd backend
-.\.venv\Scripts\python -c "from database import engine, Base; Base.metadata.create_all(bind=engine)"
-```
+No manual step is needed — `main.py` line 9 runs `Base.metadata.create_all()` automatically when the backend starts for the first time.
 
-### 5. Start the Backend Server
+### 5. Install Flutter Dependencies
 
-```bash
-cd backend
-.\.venv\Scripts\python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-The backend will be available at `http://127.0.0.1:8000`.
-
-**Test the backend:**
-- List orders: `curl http://127.0.0.1:8000/orders`
-- Place an order: `curl -X POST http://127.0.0.1:8000/orders -H "Content-Type: application/json" -d '{"item": "Laptop", "qty": 2}'`
-
-### 6. Install Flutter Dependencies
+From the project root:
 
 ```bash
-cd ..  # Go back to project root
 flutter pub get
 ```
 
-This will install all dependencies listed in `pubspec.yaml`, including:
-- `flutter`: The Flutter SDK
-- `http`: ^1.2.0 - For HTTP requests to the backend
-- `cupertino_icons`: ^1.0.8 - iOS style icons
+This installs `http`, `cupertino_icons`, and other dependencies. Re-run only if `pubspec.yaml` changes or after a fresh clone.
 
-### 7. Run the App
+### 6. Verify the Backend Starts Correctly
 
-#### Option A: Run on connected device/emulator
+```bash
+cd backend
+.venv\Scripts\python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Visit `http://127.0.0.1:8000/docs` to see the API docs. Stop this server (Ctrl+C) — we'll start it again in the "Run After Setup" section.
+
+## Run After Setup
+_You only need to do these two steps every time you want to run the project._
+
+### Terminal 1 — Start the Backend
+
+```bash
+cd backend
+.venv\Scripts\activate          # Windows
+# or: source .venv/bin/activate   # macOS/Linux
+python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+### Terminal 2 — Start the Flutter App
+
+From the project root:
 
 ```bash
 flutter run
 ```
 
-This will launch the app on the default connected device or emulator.
+_Alternatives:_ `flutter run -d <device_id>`, `flutter devices`, `flutter run -d web`.
 
-#### Option B: Run on a specific device
+### Connection Notes
 
-```bash
-flutter run -d <device_id>
-```
+- Android emulator: backend reachable at `http://10.0.2.2:8000/orders`
+- iOS simulator / physical device on same LAN: use `http://localhost:8000/orders`
+- Verify the backend is running at `http://127.0.0.1:8000/docs`
 
-To list available devices:
-```bash
-flutter devices
-```
-
-#### Option C: Build and run web
-
-```bash
-flutter run -d web
-```
-
-The app will be available at `http://localhost:XXXX` (port assigned by Flutter).
-
-## Project Structure
-
-```
-test_project/
-├ .venv/                   # Python virtual environment
-├── backend/               # FastAPI backend service
-│   ├── main.py            # Main entry point
-│   ├── models.py          # SQLAlchemy models
-│   ├── database.py        # Database configuration
-│   └── requirements.txt   # Python dependencies
-├── lib/main.dart          # Main entry point - contains the UI code
-├ pubspec.yaml             # Project dependencies and configuration
-├ lib/                   # Dart source files
-├ test/                  # Widget tests
-├ android/               # Android-specific configuration
-└── ios/                   # iOS-specific configuration
 ```
 
 ## UI Overview
@@ -181,21 +155,7 @@ If the app doesn't show the expected UI:
 
 This project originally included `material_ui: ^1.11.1` as a dependency. This was **removed** because it was causing the "Place Order" button (and other Material widgets) to not render properly after running the app.
 
-The `material_ui` package re-exports `package:flutter/widgets.dart` and defines its own widget versions that can conflict with Flutter's built-in Material widgets. Since this app uses `package:flutter.material.dart` directly, the `material_ui` dependency was removed to ensure proper widget rendering.
+The `material_ui` package re-exports `package:flutter.widgets.dart` and defines its own widget versions that can conflict with Flutter's built-in Material widgets. Since this app uses `package:flutter.material.dart` directly, the `material_ui` dependency was removed to ensure proper widget rendering.
 
 If you need the `material_ui` package, it can be added back with careful coordination to use only its widgets throughout the app, or use Flutter's Material widgets exclusively (as done in this fix).
 
-## Running Both Backend and Flutter Together
-
-1. **Terminal 1**: Start the backend
-   ```bash
-   cd backend
-   .venv\Scripts\python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
-   ```
-
-2. **Terminal 2**: Start the Flutter app
-   ```bash
-   flutter run
-   ```
-
-3. The Flutter app will connect to the backend at `http://10.0.2.2:8000/orders` (Android emulator) or `http://localhost:8000/orders` (iOS simulator/physical device on same network).
