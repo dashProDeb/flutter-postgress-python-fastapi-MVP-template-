@@ -38,9 +38,9 @@ class _OrderScreenState extends State<OrderScreen> {
       _ordersFuture = Future.value(orders);
     });
   }
-
+/////////////////////////////need-your-personal-modification//////////////////////////////////
   Future<List<Order>> _loadOrders() async {
-    final resp = await http.get(Uri.parse('http://10.0.2.2:8000/orders'));
+    final resp = await http.get(Uri.parse('http://192.168.0.203:8000/orders')); //use your computer's local IP 
     if (resp.statusCode == 200) {
       final List<dynamic> jsonList = jsonDecode(resp.body);
       return jsonList.map((json) => Order.fromJson(json)).toList();
@@ -54,7 +54,7 @@ class _OrderScreenState extends State<OrderScreen> {
       'qty': int.tryParse(_qtyCtrl.text) ?? 1,
     });
     final resp = await http.post(
-      Uri.parse('http://10.0.2.2:8000/orders'),
+      Uri.parse('http://192.168.0.203:8000/orders'),
       headers: {'Content-Type': 'application/json'},
       body: body,
     );
