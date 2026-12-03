@@ -84,7 +84,7 @@ This installs `http`, `cupertino_icons`, and other dependencies. Re-run only if 
 
 ```bash
 cd backend
-.venv\Scripts\python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+.\.venv\Scripts\python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 Visit `http://127.0.0.1:8000/docs` to see the API docs. Stop this server (Ctrl+C) — we'll start it again in the "Run After Setup" section.
@@ -96,9 +96,9 @@ _You only need to do these two steps every time you want to run the project._
 
 ```bash
 cd backend
-.venv\Scripts\activate          # Windows
+.\.venv\Scripts\activate          # Windows
 # or: source .venv/bin/activate   # macOS/Linux
-python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+.\.venv\Scripts\python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 ### Terminal 2 — Start the Flutter App
@@ -114,8 +114,85 @@ _Alternatives:_ `flutter run -d <device_id>`, `flutter devices`, `flutter run -d
 ### Connection Notes
 
 - Android emulator: backend reachable at `http://10.0.2.2:8000/orders`
-- iOS simulator / physical device on same LAN: use `http://localhost:8000/orders`
-- Verify the backend is running at `http://127.0.0.1:8000/docs`
+- iOS simulator: use `http://localhost:8000/orders`
+- Physical device on same LAN: use `http://192.168.0.203:8000/orders` (replace with your computer's local IP if different)
+- Verify the backend is running at `http://127.0.0.1:8000/docs` (or `http://0.0.0.0:8000/docs` if you started uvicorn with `--host 0.0.0.0`)
+
+```
+
+## Run on Physical Device
+
+_When running the Flutter app on a physical Android phone (not an emulator)._
+
+### 1st Time Physical Device Run
+_Complete these steps the very first time you run on a physical phone._
+
+1. **Enable USB Debugging on your phone:**
+   - Settings → Developer options → USB Debugging (toggle on)
+   - If Developer options is not visible: Settings → About phone → Tap "Build number" 7 times to enable developer mode.
+
+2. **Connect phone to PC via USB cable.**
+
+3. **Allow USB debugging permission** on your phone when prompted.
+
+4. **Verify Flutter sees your phone:**
+   ```bash
+   flutter devices
+   ```
+   You should see your phone listed (e.g., `sdk gphone64 x86 64` or your phone's model name).
+
+5. **Restart the backend with network binding** (crucial for physical devices):
+   ```bash
+   cd backend
+   .\.venv\Scripts\python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+   ```
+   - The `--host 0.0.0.0` flag makes the backend listen on all network interfaces, not just localhost.
+
+6. **Run Flutter on the physical phone:**
+   ```bash
+   flutter run
+   ```
+   - Flutter will build and install the app on your phone.
+
+7. **Test the backend connection:**
+   - On your phone, open a browser and go to:
+     ```
+     http://192.168.0.203:8000/docs
+     ```
+   - You should see the FastAPI docs page. If it loads, the connection is working.
+
+8. **If `192.168.0.203` doesn't work:** Find your computer's actual local IP:
+   ```cmd
+   ipconfig
+   ```
+   Look for the IPv4 address under your Wi-Fi adapter, and use that IP instead of `192.168.0.203` in the steps below.
+
+### Next Time (Subsequent) Physical Device Run
+_You only need to do these steps every time after the first time._
+
+1. **Ensure the backend is running with `0.0.0.0`:**
+   - If you stopped the backend, restart it:
+     ```bash
+     cd backend
+     .\.venv\Scripts\activate
+     .\.venv\Scripts\python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+     ```
+
+2. **Run Flutter on the physical phone:**
+   ```bash
+   flutter run
+   ```
+   - No need to re-enable USB debugging unless it was disabled.
+
+3. **Verify connection (optional):**
+   - Open `http://192.168.0.203:8000/docs` in a browser on your phone to confirm the backend is reachable.
+
+### Connection Notes for Physical Device
+- **Android emulator:** `http://10.0.2.2:8000/orders` (no extra setup needed)
+- **iOS simulator:** `http://localhost:8000/orders`
+- **Physical device on same LAN:** `http://192.168.0.203:8000/orders` (replace with your computer's actual local IP if different)
+- Make sure both phone and computer are on the **same Wi‑Fi network**.
+- Some public Wi‑Fi networks isolate clients (won't allow phone ↔ computer communication). Use a home or office Wi‑Fi for best results.
 
 ```
 
@@ -132,10 +209,10 @@ The app displays an **Order Management** screen with:
 
 The app connects to a backend at `http://10.0.2.2:8000/orders` (Android emulator local IP). Make sure:
 
-- The backend server is running on `localhost:8000`
+- The backend server is running on `0.0.0.0` (or your computer's local IP) so it accepts connections from other devices on the same Wi‑Fi network
 - For Android emulators, the backend should be accessible at `10.0.2.2` (which redirects to the host machine's `localhost`)
 - For iOS simulators, use `localhost` directly
-- For physical devices, use the machine's local IP address on the same network
+- **For physical devices**, use your computer's local IP address on the same network (e.g., `http://192.168.0.203:8000/orders`)
 
 The backend provides these endpoints:
 - `GET /orders` - Lists all orders (returns JSON array)
